@@ -7,7 +7,7 @@ function M.post(path, body, token)
 
   local cmd = {
     "curl",
-    "-s",
+    "-sS",                    -- silent but show errors
     "-X", "POST",
     "-H", "apikey: " .. config.anon_key,
     "-H", "Content-Type: application/json",
@@ -20,14 +20,25 @@ function M.post(path, body, token)
     table.insert(cmd, "Authorization: Bearer " .. token)
   end
 
+  -- run curl
   local result = vim.fn.system(cmd)
 
-  local ok, decoded = pcall(vim.fn.json_decode, result)
-  if ok then
-    return decoded
-  else
+  -- check curl exit status
+  if vim.v.shell_error ~= 0 then
+    print("Curl failed with exit code:", vim.v.shell_error)
+    print(result)
     return nil
   end
+
+  -- decode JSON
+  local ok, decoded = pcall(vim.fn.json_decode, result)
+  if not ok then
+    print("Failed to decode JSON:")
+    print(result)
+    return nil
+  end
+
+  return decoded
 end
 
 return M

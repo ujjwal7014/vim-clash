@@ -20,6 +20,8 @@ local function load_session()
 end
 
 function M.signup(email, password)
+  print("Creating account...")
+
   local body = vim.fn.json_encode({
     email = email,
     password = password
@@ -31,12 +33,13 @@ function M.signup(email, password)
     save_session(result)
     print("Signup successful 🚀")
   else
-    print("Signup failed")
-    print(vim.inspect(result))
+    print("Signup failed ❌")
   end
 end
 
 function M.login(email, password)
+  print("Logging in...")
+
   local body = vim.fn.json_encode({
     email = email,
     password = password
@@ -44,11 +47,18 @@ function M.login(email, password)
 
   local result = api.post("/auth/v1/token?grant_type=password", body)
 
-  if result and result.access_token then
+  if not result then
+    print("Result is nil")
+    return
+  end
+
+  print("Result received")
+
+  if result.access_token then
     save_session(result)
     print("Login successful ✅")
   else
-    print("Login failed")
+    print("Login failed ❌")
     print(vim.inspect(result))
   end
 end
