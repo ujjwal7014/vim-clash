@@ -41,3 +41,4 @@ vim.api.nvim_create_user_command("VimClashJoin", function(opts)
   local match = reload("vimclash.match")
   match.join_match(opts.args)
 end, { nargs = 1 })
+
