@@ -34,6 +34,7 @@ function M.signup(email, password)
     print("Signup successful 🚀")
   else
     print("Signup failed ❌")
+    print(vim.inspect(result))
   end
 end
 

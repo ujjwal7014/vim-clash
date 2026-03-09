@@ -10,6 +10,7 @@ function M.post(path, body, token)
     "-sS",                    -- silent but show errors
     "-X", "POST",
     "-H", "apikey: " .. config.anon_key,
+    "-H", "Accept: application/json",
     "-H", "Content-Type: application/json",
     "-d", body,
     url
@@ -49,8 +50,15 @@ function M.request(method, path, body, token)
       "-sS",
       "-X", method,
       "-H", "apikey: " .. config.anon_key,
+      "-H", "Accept: application/json",
       "-H", "Content-Type: application/json",
     }
+
+    -- PostgREST returns empty bodies unless requested
+    if method == "POST" or method == "PATCH" or method == "PUT" then
+      table.insert(cmd, "-H")
+      table.insert(cmd, "Prefer: return=representation")
+    end
   
     if token then
       table.insert(cmd, "-H")
@@ -65,19 +73,35 @@ function M.request(method, path, body, token)
     table.insert(cmd, url)
   
     local result = vim.fn.system(cmd)
+    local exit_code = vim.v.shell_error
   
-    if vim.v.shell_error ~= 0 then
-      print("Curl failed:", result)
+    -- Debug output
+    print("----- API DEBUG -----")
+    print("URL:", url)
+    print("Method:", method)
+    print("Exit code:", exit_code)
+    print("Response:")
+    print(result)
+    print("---------------------")
+  
+    if exit_code ~= 0 then
+      print("Curl execution failed")
       return nil
     end
-  
-    local ok, decoded = pcall(vim.fn.json_decode, result)
-    if ok then
-      return decoded
+
+    -- Some endpoints (or Prefer behavior) may return empty bodies (e.g. 204)
+    if result == nil or tostring(result):match("^%s*$") then
+      return {}
     end
-  
-    print("JSON decode failed:", result)
-    return nil
-end
+
+    local ok, decoded = pcall(vim.fn.json_decode, result)
+
+    if not ok then
+      print("JSON decode failed")
+      return nil
+    end
+
+    return decoded
+  end
 
 return M
