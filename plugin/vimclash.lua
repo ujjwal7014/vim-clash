@@ -1,4 +1,9 @@
 local auth = require("vimclash.auth")
+local match = require("vimclash.match")
+
+vim.api.nvim_create_user_command("VimClashCreate", function()
+  match.create_match()
+end, {})
 
 vim.api.nvim_create_user_command("VimClashTest", function()
   print("VimClash loaded successfully 🚀")
@@ -26,3 +31,12 @@ vim.api.nvim_create_user_command("VimClashIsLoggedIn", function()
     print("Not logged in ❌")
   end
 end, {})
+
+vim.api.nvim_create_user_command("VimClashCreate", function()
+  match.create_match()
+end, {})
+
+vim.api.nvim_create_user_command("VimClashJoin", function(opts)
+  local match = require("vimclash.match")
+  match.join_match(opts.args)
+end, { nargs = 1 })

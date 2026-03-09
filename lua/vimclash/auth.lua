@@ -71,4 +71,12 @@ function M.get_token()
   return nil
 end
 
+function M.get_user_id()
+  local session = load_session()
+  if session and session.user then
+    return session.user.id
+  end
+  return nil
+end
+
 return M
